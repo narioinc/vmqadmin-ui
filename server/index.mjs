@@ -1,12 +1,37 @@
 import http from 'node:http';
 import https from 'node:https';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { URL } from 'node:url';
 
-const PORT = Number(process.env.BRIDGE_PORT || 8787);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DIST_DIR = path.resolve(__dirname, '..', 'dist');
+
+const HOST = process.env.BRIDGE_HOST || '0.0.0.0';
+const PORT = Number(process.env.PORT || process.env.BRIDGE_PORT || 8787);
 const ALLOW_CLI = process.env.ENABLE_VMQ_CLI_BRIDGE === 'true';
 const VMQ_ADMIN_BIN = process.env.VMQ_ADMIN_BIN || 'vmq-admin';
 const VMQ_PASSWD_BIN = process.env.VMQ_PASSWD_BIN || 'vmq-passwd';
+
+const DEFAULT_VERNEMQ_URL = process.env.VERNEMQ_URL || 'http://127.0.0.1:8888';
+const DEFAULT_API_KEY = process.env.VERNEMQ_API_KEY || '';
+const DEFAULT_CLUSTER_NAME = process.env.VERNEMQ_CLUSTER_NAME || '';
+const DEFAULT_CONN_MODE = process.env.DEFAULT_CONNECTION_MODE || (process.env.VERNEMQ_URL ? 'bridge' : 'simulator');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+};
 
 function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -38,6 +63,27 @@ function readJsonBody(req) {
   });
 }
 
+function serveStaticAsset(pathname, res) {
+  if (!fs.existsSync(DIST_DIR)) return false;
+
+  const safeRel = path.normalize(pathname).replace(/^(\.\.(\/|\\|$))+/, '').replace(/^[/\\]+/, '');
+  let candidate = path.join(DIST_DIR, safeRel || 'index.html');
+
+  if (!candidate.startsWith(DIST_DIR)) return false;
+
+  if (!fs.existsSync(candidate) || fs.statSync(candidate).isDirectory()) {
+    candidate = path.join(DIST_DIR, 'index.html');
+  }
+
+  if (!fs.existsSync(candidate)) return false;
+
+  const ext = path.extname(candidate).toLowerCase();
+  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  res.writeHead(200, { 'Content-Type': contentType });
+  fs.createReadStream(candidate).pipe(res);
+  return true;
+}
+
 const server = http.createServer(async (req, res) => {
   setCors(res);
   if (req.method === 'OPTIONS') {
@@ -56,14 +102,30 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         cliBridgeEnabled: ALLOW_CLI,
         vmqAdminBin: VMQ_ADMIN_BIN,
+        defaultVernemqUrl: DEFAULT_VERNEMQ_URL,
       })
     );
     return;
   }
 
-  // 2. Dynamic CORS proxy to any VerneMQ HTTP API node (e.g. http://10.0.0.5:8888/api/v1/...)
+  // 1b. Runtime cluster configuration discovery for Kubernetes / Docker deployments
+  if (parsedUrl.pathname === '/vmq-bridge/config' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        mode: DEFAULT_CONN_MODE,
+        name: DEFAULT_CLUSTER_NAME || (DEFAULT_CONN_MODE === 'bridge' ? 'Kubernetes VerneMQ Cluster' : ''),
+        baseUrl: DEFAULT_VERNEMQ_URL,
+        bridgeUrl: '',
+        serverManagedAuth: Boolean(DEFAULT_API_KEY),
+      })
+    );
+    return;
+  }
+
+  // 2. Dynamic CORS & Auth proxy to any VerneMQ HTTP API node
   if (parsedUrl.pathname.startsWith('/vmq-bridge/proxy')) {
-    const targetBase = req.headers['x-vmq-target'] || process.env.VERNEMQ_URL || 'http://127.0.0.1:8888';
+    const targetBase = req.headers['x-vmq-target'] || DEFAULT_VERNEMQ_URL;
     const subPath = parsedUrl.pathname.replace(/^\/vmq-bridge\/proxy/, '') || '/';
     let upstreamUrl;
     try {
@@ -76,8 +138,14 @@ const server = http.createServer(async (req, res) => {
 
     const client = upstreamUrl.protocol === 'https:' ? https : http;
     const headers = {};
-    if (req.headers.authorization) headers['Authorization'] = req.headers.authorization;
-    if (req.headers['x-api-key']) headers['x-api-key'] = req.headers['x-api-key'];
+    if (req.headers.authorization) {
+      headers['Authorization'] = req.headers.authorization;
+    } else if (req.headers['x-api-key']) {
+      headers['x-api-key'] = req.headers['x-api-key'];
+    } else if (DEFAULT_API_KEY) {
+      headers['Authorization'] = `Basic ${Buffer.from(`${DEFAULT_API_KEY}:`).toString('base64')}`;
+    }
+
     if (req.headers['accept']) headers['Accept'] = req.headers['accept'];
 
     const proxyReq = client.request(
@@ -196,10 +264,19 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 5. Serve built React SPA assets in production
+  if (req.method === 'GET' && serveStaticAsset(parsedUrl.pathname, res)) {
+    return;
+  }
+
   res.writeHead(404, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify({ error: 'Route not found' }));
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`[VerneMQ Bridge] Listening on http://127.0.0.1:${PORT} (CLI bridge: ${ALLOW_CLI ? 'ENABLED' : 'disabled'})`);
+server.listen(PORT, HOST, () => {
+  console.log(
+    `[VerneMQ Admin Server] Listening on http://${HOST}:${PORT} (target: ${DEFAULT_VERNEMQ_URL}, CLI bridge: ${
+      ALLOW_CLI ? 'ENABLED' : 'disabled'
+    })`
+  );
 });

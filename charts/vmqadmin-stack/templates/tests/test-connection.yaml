@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "vmqadmin-stack.fullname" . }}-test-e2e"
+  labels:
+    {{- include "vmqadmin-stack.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  restartPolicy: Never
+  containers:
+    - name: e2e-verifier
+      image: "{{ .Values.ui.image.repository }}:{{ .Values.ui.image.tag }}"
+      imagePullPolicy: {{ .Values.ui.image.pullPolicy }}
+      command:
+        - /bin/sh
+        - -ec
+        - |
+          UI_BASE="http://{{ include "vmqadmin-stack.uiServiceName" . }}:{{ .Values.ui.service.port }}"
+          VMQ_BASE="http://{{ include "vmqadmin-stack.vernemqServiceName" . }}:{{ .Values.vernemq.service.httpPort }}"
+
+          echo "1. Checking UI SPA HTML..."
+          wget -qO- "${UI_BASE}/" | grep -q "VerneMQ"
+
+          echo "2. Checking UI Bridge Ping & Config..."
+          wget -qO- "${UI_BASE}/vmq-bridge/ping" | grep -q '"ok":true'
+          wget -qO- "${UI_BASE}/vmq-bridge/config" | grep -q '"mode":"bridge"'
+
+          echo "3. Checking VerneMQ Health Probe..."
+          wget -qO- "${VMQ_BASE}/health/ping"
+
+          echo "4. Checking Authenticated VerneMQ HTTP API v1 via UI Proxy..."
+          for i in $(seq 1 15); do
+            if wget -qO- "${UI_BASE}/vmq-bridge/proxy/api/v1/cluster/show" | grep -q "table"; then
+              echo "SUCCESS: UI Proxy authenticated with VerneMQ HTTP API v1!"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "ERROR: VerneMQ HTTP API v1 check failed"
+          exit 1

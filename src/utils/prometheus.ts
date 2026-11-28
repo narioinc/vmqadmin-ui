@@ -1,13 +1,14 @@
 import { VmqMetricEntry } from '../types/vernemq';
 
 function categorizeMetric(name: string): VmqMetricEntry['category'] {
-  if (name.startsWith('mqtt_') || name.includes('vernemq_mqtt')) return 'mqtt';
-  if (name.startsWith('queue_') || name.includes('queue')) return 'queue';
-  if (name.startsWith('router_') || name.includes('subscriptions') || name.includes('matched')) return 'router';
-  if (name.startsWith('retain_')) return 'retain';
-  if (name.startsWith('cluster_') || name.includes('netsplit')) return 'cluster';
-  if (name.startsWith('socket_') || name.includes('bytes_')) return 'socket';
-  if (name.includes('webhooks')) return 'webhooks';
+  const clean = name.replace(/^vernemq_/, '');
+  if (clean.startsWith('mqtt_')) return 'mqtt';
+  if (clean.startsWith('queue_') || clean.includes('queue')) return 'queue';
+  if (clean.startsWith('router_') || clean.includes('subscriptions') || clean.includes('matched')) return 'router';
+  if (clean.startsWith('retain_')) return 'retain';
+  if (clean.startsWith('cluster_') || clean.includes('netsplit')) return 'cluster';
+  if (clean.startsWith('socket_') || clean.includes('bytes_')) return 'socket';
+  if (clean.includes('webhooks')) return 'webhooks';
   return 'system';
 }
 

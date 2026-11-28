@@ -1,0 +1,117 @@
+{{- if .Values.vernemq.enabled }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "vmqadmin-stack.vernemqServiceName" . }}
+  labels:
+    {{- include "vmqadmin-stack.labels" . | nindent 4 }}
+    app.kubernetes.io/component: vernemq
+spec:
+  serviceName: {{ include "vmqadmin-stack.vernemqServiceName" . }}-headless
+  replicas: {{ .Values.vernemq.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: vernemq
+  template:
+    metadata:
+      labels:
+        {{- include "vmqadmin-stack.labels" . | nindent 8 }}
+        app.kubernetes.io/component: vernemq
+    spec:
+      serviceAccountName: {{ include "vmqadmin-stack.vernemqServiceName" . }}
+      containers:
+        - name: vernemq
+          image: "{{ .Values.vernemq.image.repository }}:{{ .Values.vernemq.image.tag }}"
+          imagePullPolicy: {{ .Values.vernemq.image.pullPolicy }}
+          ports:
+            - name: mqtt
+              containerPort: {{ .Values.vernemq.service.mqttPort }}
+            - name: mqttws
+              containerPort: {{ .Values.vernemq.service.wsPort }}
+            - name: http
+              containerPort: {{ .Values.vernemq.service.httpPort }}
+            - name: vmq
+              containerPort: {{ .Values.vernemq.service.vmqClusterPort }}
+            - name: epmd
+              containerPort: {{ .Values.vernemq.service.epmdPort }}
+          env:
+            - name: MY_POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: DOCKER_VERNEMQ_ACCEPT_EULA
+              value: {{ .Values.vernemq.config.acceptEula | quote }}
+            - name: DOCKER_VERNEMQ_ALLOW_ANONYMOUS
+              value: {{ .Values.vernemq.config.allowAnonymous | quote }}
+            - name: DOCKER_VERNEMQ_MAX_ONLINE_MESSAGES
+              value: {{ .Values.vernemq.config.maxOnlineMessages | quote }}
+            - name: DOCKER_VERNEMQ_MAX_OFFLINE_MESSAGES
+              value: {{ .Values.vernemq.config.maxOfflineMessages | quote }}
+            {{- if gt (int .Values.vernemq.replicaCount) 1 }}
+            - name: DOCKER_VERNEMQ_DISCOVERY_NODE
+              value: "{{ include "vmqadmin-stack.vernemqServiceName" . }}-0.{{ include "vmqadmin-stack.vernemqServiceName" . }}-headless.{{ .Release.Namespace }}.svc.cluster.local"
+            {{- end }}
+            - name: VMQ_MGMT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "vmqadmin-stack.secretName" . }}
+                  key: mgmt-api-key
+            {{- range $k, $v := .Values.vernemq.config.extraEnv }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - |
+                    (
+                      for i in $(seq 1 60); do
+                        if vmq-admin cluster show >/dev/null 2>&1; then
+                          vmq-admin api-key add key="${VMQ_MGMT_API_KEY}" scope=mgmt >/dev/null 2>&1 \
+                            || vmq-admin api-key create scope=mgmt "${VMQ_MGMT_API_KEY}" >/dev/null 2>&1 \
+                            || vmq-admin api-key add key="${VMQ_MGMT_API_KEY}" >/dev/null 2>&1 \
+                            || true
+                          break
+                        fi
+                        sleep 2
+                      done
+                    ) &
+          readinessProbe:
+            httpGet:
+              path: /health/ping
+              port: http
+            initialDelaySeconds: 8
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /health/ping
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.vernemq.resources | nindent 12 }}
+          {{- if .Values.vernemq.persistence.enabled }}
+          volumeMounts:
+            - name: data
+              mountPath: /vernemq/data
+          {{- end }}
+  {{- if .Values.vernemq.persistence.enabled }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- if .Values.vernemq.persistence.storageClass }}
+        storageClassName: {{ .Values.vernemq.persistence.storageClass | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.vernemq.persistence.size }}
+  {{- end }}
+{{- end }}

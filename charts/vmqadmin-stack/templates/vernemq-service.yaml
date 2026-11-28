@@ -1,0 +1,51 @@
+{{- if .Values.vernemq.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "vmqadmin-stack.vernemqServiceName" . }}-headless
+  labels:
+    {{- include "vmqadmin-stack.labels" . | nindent 4 }}
+    app.kubernetes.io/component: vernemq
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: vernemq
+  ports:
+    - name: mqtt
+      port: {{ .Values.vernemq.service.mqttPort }}
+      targetPort: mqtt
+    - name: http
+      port: {{ .Values.vernemq.service.httpPort }}
+      targetPort: http
+    - name: vmq
+      port: {{ .Values.vernemq.service.vmqClusterPort }}
+      targetPort: vmq
+    - name: epmd
+      port: {{ .Values.vernemq.service.epmdPort }}
+      targetPort: epmd
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "vmqadmin-stack.vernemqServiceName" . }}
+  labels:
+    {{- include "vmqadmin-stack.labels" . | nindent 4 }}
+    app.kubernetes.io/component: vernemq
+spec:
+  type: {{ .Values.vernemq.service.type }}
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: vernemq
+  ports:
+    - name: mqtt
+      port: {{ .Values.vernemq.service.mqttPort }}
+      targetPort: mqtt
+    - name: mqttws
+      port: {{ .Values.vernemq.service.wsPort }}
+      targetPort: mqttws
+    - name: http
+      port: {{ .Values.vernemq.service.httpPort }}
+      targetPort: http
+{{- end }}

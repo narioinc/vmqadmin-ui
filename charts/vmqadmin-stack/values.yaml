@@ -1,0 +1,64 @@
+clusterName: "minikube-vernemq"
+
+auth:
+  # Shared management API key provisioned automatically into VerneMQ (scope=mgmt)
+  # and injected into vmqadmin-ui backend proxy via Kubernetes Secret
+  mgmtApiKey: "vmq_minikube_mgmt_secret_2026"
+  existingSecret: ""
+
+vernemq:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: vernemq/vernemq
+    tag: "2.0.1"
+    pullPolicy: IfNotPresent
+
+  config:
+    acceptEula: "yes"
+    allowAnonymous: "on"
+    maxOnlineMessages: 10000
+    maxOfflineMessages: 5000
+    extraEnv: {}
+
+  service:
+    type: ClusterIP
+    mqttPort: 1883
+    wsPort: 8080
+    httpPort: 8888
+    vmqClusterPort: 44053
+    epmdPort: 4369
+
+  persistence:
+    enabled: false
+    size: 2Gi
+    storageClass: ""
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+ui:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: vmqadmin-ui
+    tag: "latest"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: NodePort
+    port: 8080
+    nodePort: 30880
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi

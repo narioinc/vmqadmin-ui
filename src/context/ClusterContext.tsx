@@ -90,6 +90,36 @@ export const ClusterProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return unsub;
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    try {
+      if (localStorage.getItem(STORAGE_KEY)) return;
+    } catch {
+      // ignore storage access issues
+    }
+    fetch('/vmq-bridge/config')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((cfg) => {
+        if (cancelled || !cfg || cfg.mode !== 'bridge') return;
+        const autoConn: ClusterConnectionConfig = {
+          ...DEFAULT_CONNECTION,
+          mode: 'bridge',
+          name: cfg.name || 'Kubernetes VerneMQ Cluster',
+          baseUrl: cfg.baseUrl || DEFAULT_CONNECTION.baseUrl,
+          bridgeUrl: cfg.bridgeUrl ?? '',
+          apiKey: cfg.serverManagedAuth ? '' : DEFAULT_CONNECTION.apiKey,
+        };
+        clientRef.current.setConfig(autoConn);
+        setConnection(autoConn);
+      })
+      .catch(() => {
+        // ignore when running standalone Vite dev without bridge
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const updateConnection = useCallback(
     (next: ClusterConnectionConfig) => {
       clientRef.current.setConfig(next);

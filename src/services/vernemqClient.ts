@@ -224,12 +224,15 @@ export class VerneMQClient {
       return data.map((item) => {
         if (item.node) return item as VmqNodeStatusJson;
         const [nodeName, stats] = Object.entries(item)[0] as [string, Record<string, unknown>];
+        const myStatusArr = Array.isArray(stats.mystatus) ? (stats.mystatus as Array<Record<string, boolean>>) : [];
+        const isMyStatusUp = myStatusArr.some((entry) => entry[nodeName] === true || Object.values(entry)[0] === true);
+        const isRunning = stats.status === 'running' || Boolean(stats.is_ready) || isMyStatusUp;
         return {
           node: nodeName,
-          status: stats.status === 'running' || stats.is_ready ? 'running' : 'stopped',
+          status: isRunning ? 'running' : 'stopped',
           version: String(stats.version || ''),
-          queue_in: Number(stats.queue_in || 0),
-          queue_out: Number(stats.queue_out || 0),
+          queue_in: Number(stats.queue_in ?? stats.msg_in ?? 0),
+          queue_out: Number(stats.queue_out ?? stats.msg_out ?? 0),
           queue_drop: Number(stats.queue_drop || 0),
           queue_unhandled: Number(stats.queue_unhandled || 0),
           bytes_total: Number(stats.bytes_total || 0),
@@ -378,8 +381,20 @@ export class VerneMQClient {
       if (!silent) await this.invokeCommand(['listener', 'show'], {}, {}, false);
       return mockCluster.getListeners();
     }
-    const res = await this.invokeCommand<VmqListener>(['listener', 'show'], {}, {}, silent);
-    return res.type === 'table' ? res.table : [];
+    const res = await this.invokeCommand<Record<string, unknown>>(['listener', 'show'], {}, {}, silent);
+    if (res.type !== 'table') return [];
+    return res.table.map((r) => ({
+      node: String(r.node || this.config.targetNode || 'VerneMQ'),
+      type: String(r.type || 'mqtt') as VmqListener['type'],
+      status: (r.status === 'running' ? 'running' : r.status === 'suspended' ? 'suspended' : 'stopped'),
+      address: String(r.address || r.ip || '0.0.0.0'),
+      port: Number(r.port || 1883),
+      mountpoint: Array.isArray(r.mountpoint) ? '' : String(r.mountpoint || ''),
+      max_conns: r.max_conns === 'infinity' ? 'infinity' : Number(r.max_conns || 10000),
+      active_conns: Number(r.active_conns || 0),
+      all_conns: Number(r.all_conns || 0),
+      tls_version: r.tls_version ? String(r.tls_version) : undefined,
+    }));
   }
 
   public async startListener(params: StartListenerParams): Promise<string> {
@@ -475,13 +490,30 @@ export class VerneMQClient {
       if (!silent) await this.invokeCommand(['plugin', 'show'], {}, includeInternal ? { internal: true } : {}, false);
       return mockCluster.getPlugins(includeInternal);
     }
-    const res = await this.invokeCommand<VmqPlugin>(
+    const res = await this.invokeCommand<Record<string, unknown>>(
       ['plugin', 'show'],
       {},
       includeInternal ? { internal: true } : {},
       silent
     );
-    return res.type === 'table' ? res.table : [];
+    if (res.type !== 'table') return [];
+    return res.table.map((r) => {
+      const rawHooks = r.Hooks ?? r['Hook(s)'] ?? '';
+      const hooks = Array.isArray(rawHooks)
+        ? rawHooks.map(String)
+        : String(rawHooks)
+            .split('\n')
+            .map((s) => s.trim())
+            .filter(Boolean);
+      return {
+        Plugin: String(r.Plugin || r.plugin || ''),
+        Type: (r.Type === 'module' ? 'module' : 'application'),
+        Hooks: hooks,
+        Mfa: r['M:F/A'] ? String(r['M:F/A']) : undefined,
+        Status: (r.Status === 'stopped' ? 'stopped' : 'running'),
+        Description: String(r.Description || (r['M:F/A'] ? String(r['M:F/A']).split('\n')[0] : 'Enabled VerneMQ OTP plugin')),
+      };
+    });
   }
 
   public async togglePlugin(name: string, enable: boolean, path?: string): Promise<string> {
@@ -497,8 +529,12 @@ export class VerneMQClient {
     if (this.config.mode === 'simulator') {
       return mockCluster.getLuaScripts();
     }
-    const res = await this.invokeCommand<VmqLuaScript>(['script', 'show'], {}, {}, silent);
-    return res.type === 'table' ? res.table : [];
+    try {
+      const res = await this.invokeCommand<VmqLuaScript>(['script', 'show'], {}, {}, silent);
+      return res.type === 'table' ? res.table : [];
+    } catch {
+      return [];
+    }
   }
 
   public async loadOrReloadLuaScript(action: 'load' | 'reload', path: string): Promise<string> {
@@ -508,11 +544,23 @@ export class VerneMQClient {
 
   public async fetchWebhooks(silent = true): Promise<VmqWebhook[]> {
     if (this.config.mode === 'simulator') {
-      if (!silent) await this.invokeCommand(['webhooks', 'show'], {}, {}, false);
+      if (!silent) await this.invokeCommand(['webhooks', 'status'], {}, {}, false);
       return mockCluster.getWebhooks();
     }
-    const res = await this.invokeCommand<VmqWebhook>(['webhooks', 'show'], {}, {}, silent);
-    return res.type === 'table' ? res.table : [];
+    try {
+      const res = await this.invokeCommand<Record<string, unknown>>(['webhooks', 'status'], {}, {}, silent);
+      if (res.type !== 'table') return [];
+      return res.table.map((r) => ({
+        hook: String(r.hook || 'auth_on_register') as WebhookHookName,
+        endpoint: String(r.endpoint || ''),
+        base64payload: Boolean(r.base64payload ?? r.base64 ?? false),
+        no_payload: Boolean(r.no_payload ?? false),
+        response_timeout: Number(r.response_timeout || 5000),
+        status: 'up',
+      }));
+    } catch {
+      return [];
+    }
   }
 
   public async registerWebhook(
@@ -533,8 +581,12 @@ export class VerneMQClient {
     if (this.config.mode === 'simulator') {
       return mockCluster.getWebhookCacheStats();
     }
-    const res = await this.invokeCommand<VmqWebhookCacheStat>(['webhooks', 'cache', 'show'], {}, {}, silent);
-    return res.type === 'table' ? res.table : [];
+    try {
+      const res = await this.invokeCommand<VmqWebhookCacheStat>(['webhooks', 'cache', 'status'], {}, {}, silent);
+      return res.type === 'table' ? res.table : [];
+    } catch {
+      return [];
+    }
   }
 
   public async clearWebhookCache(hook?: string): Promise<string> {
@@ -546,8 +598,12 @@ export class VerneMQClient {
     if (this.config.mode === 'simulator') {
       return mockCluster.getBridges();
     }
-    const res = await this.invokeCommand<VmqBridge>(['bridge', 'show'], {}, {}, silent);
-    return res.type === 'table' ? res.table : [];
+    try {
+      const res = await this.invokeCommand<VmqBridge>(['bridge', 'show'], {}, {}, silent);
+      return res.type === 'table' ? res.table : [];
+    } catch {
+      return [];
+    }
   }
 
   public async controlBridge(action: 'start' | 'stop' | 'restart', name?: string): Promise<string> {
@@ -568,8 +624,15 @@ export class VerneMQClient {
     if (this.config.mode === 'simulator') {
       return mockCluster.getApiKeys();
     }
-    const res = await this.invokeCommand<VmqApiKey>(['api-key', 'show'], {}, {}, silent);
-    return res.type === 'table' ? res.table : [];
+    const res = await this.invokeCommand<Record<string, unknown>>(['api-key', 'show'], {}, {}, silent);
+    if (res.type !== 'table') return [];
+    return res.table.map((r) => ({
+      key: String(r.key ?? r.Key ?? ''),
+      scope: String(r.scope ?? r.Scope ?? 'mgmt') as ApiKeyScope,
+      expires: String(r.expires ?? r['Expires (UTC)'] ?? 'never'),
+      created_at: String(r.created_at || new Date().toISOString()),
+      note: r['has expired'] === true ? 'Expired' : 'Active VerneMQ HTTP API Key',
+    }));
   }
 
   public async createOrAddApiKey(

@@ -50,6 +50,28 @@ npm run dev
 
 ---
 
+## Deploying on Kubernetes / Minikube (Helm)
+
+A complete Helm chart is included at [`charts/vmqadmin-stack`](./charts/vmqadmin-stack) to deploy a VerneMQ MQTT broker StatefulSet (with RBAC, headless discovery service, and automated `mgmt` API key provisioning) alongside `vmqadmin-ui`:
+
+```bash
+# 1. Build the UI container and load it into Minikube
+docker build -t vmqadmin-ui:latest .
+minikube image load vmqadmin-ui:latest
+
+# 2. Install the stack via Helm
+helm upgrade --install vmqadmin ./charts/vmqadmin-stack \
+  --namespace vernemq --create-namespace --wait
+
+# 3. Run the end-to-end Helm verification suite
+helm test vmqadmin -n vernemq --logs
+
+# 4. Open the UI
+minikube service vmqadmin-vmqadmin-stack-ui -n vernemq --url
+```
+
+---
+
 ## Scripts
 
 - `npm run dev` — Start Vite dev server (`http://localhost:5173`)
