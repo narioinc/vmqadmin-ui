@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ClusterProvider } from './context/ClusterContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
 import { ConnectionModal } from './components/layout/ConnectionModal';
@@ -65,8 +66,9 @@ export const App: React.FC = () => {
   };
 
   return (
-    <ClusterProvider>
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex">
+    <ThemeProvider>
+      <ClusterProvider>
+        <div className="min-h-screen bg-slate-950 text-slate-100 flex transition-colors duration-150">
         <Sidebar
           activeTab={activeTab}
           onSelect={setActiveTab}
@@ -92,7 +94,8 @@ export const App: React.FC = () => {
         <AuditDrawer open={auditDrawerOpen} onClose={() => setAuditDrawerOpen(false)} />
         <ToastContainer />
       </div>
-    </ClusterProvider>
+      </ClusterProvider>
+    </ThemeProvider>
   );
 };
 

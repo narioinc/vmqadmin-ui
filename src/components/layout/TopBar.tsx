@@ -1,6 +1,7 @@
 import React from 'react';
-import { Menu, RefreshCw, History, Settings2, AlertTriangle } from 'lucide-react';
+import { Menu, RefreshCw, History, Settings2, AlertTriangle, Sun, Moon } from 'lucide-react';
 import { useCluster } from '../../context/ClusterContext';
+import { useTheme } from '../../context/ThemeContext';
 import { StatusBadge } from '../common/StatusBadge';
 
 interface TopBarProps {
@@ -19,9 +20,10 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenMobileMenu, onOpenConnecti
     connectionError,
     refreshClusterSummary,
   } = useCluster();
+  const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md transition-colors duration-150">
       <div className="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button
@@ -65,9 +67,28 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenMobileMenu, onOpenConnecti
           )}
 
           <button
+            onClick={toggleTheme}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-xs font-medium text-slate-200 transition"
+          >
+            {theme === 'dark' ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+                <span className="hidden sm:inline">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-indigo-400" />
+                <span className="hidden sm:inline">Dark</span>
+              </>
+            )}
+          </button>
+
+          <button
             onClick={refreshClusterSummary}
             title="Refresh cluster telemetry"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-xs text-slate-300"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-xs text-slate-300 transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isPolling ? 'animate-spin text-cyan-400' : ''}`} />
             <span className="hidden sm:inline">Sync</span>
@@ -75,7 +96,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenMobileMenu, onOpenConnecti
 
           <button
             onClick={onOpenAudit}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-xs font-medium text-slate-200"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-xs font-medium text-slate-200 transition"
           >
             <History className="w-3.5 h-3.5 text-cyan-400" />
             <span>Audit Log</span>
@@ -89,7 +110,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenMobileMenu, onOpenConnecti
       </div>
 
       {connectionError && (
-        <div className="px-6 py-2 bg-rose-950/60 border-t border-rose-500/30 flex items-center justify-between gap-2 text-xs text-rose-200">
+        <div className="px-6 py-2 bg-rose-500/15 border-t border-rose-500/30 flex items-center justify-between gap-2 text-xs text-rose-300">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
             <span>
