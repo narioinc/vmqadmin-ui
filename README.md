@@ -72,6 +72,25 @@ minikube service vmqadmin-vmqadmin-stack-ui -n vernemq --url
 
 ---
 
+## Administrator's Guide (Docusaurus Documentation)
+
+Full administrator and deployment documentation (covering UI workflows plus **Docker**, **Docker Compose**, and **Kubernetes / Helm** cluster setups) lives in [`./docs`](./docs):
+
+```bash
+cd docs
+npm install
+npm start       # Local docs dev server (http://localhost:3000/vmqadmin-ui/)
+npm run build   # Static production docs build (docs/build/)
+```
+
+For a ready-to-run **3-node VerneMQ `2.0.1` cluster + Admin UI** via Docker Compose, see [`docker-compose.yml`](./docker-compose.yml):
+
+```bash
+docker compose up -d --build
+```
+
+---
+
 ## Scripts
 
 - `npm run dev` — Start Vite dev server (`http://localhost:5173`)
