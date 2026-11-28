@@ -1,44 +1,80 @@
-# vmqadmin-ui
-This is an open source admin UI for the awesome VerneMQ MQTT broker.
+# VerneMQ Admin UI (`vmqadmin-ui`)
 
-The project extends the vmq-admin command line utility via a AngularJS-based UI. Features supported currently
+A comprehensive, React + TypeScript control plane for **VerneMQ MQTT Clusters** covering **100% of `vmq-admin` CLI capabilities** and the **VerneMQ HTTP Management API (`/api/v1`)**, alongside `/status.json`, `/health/*` readiness probes, `/metrics` Prometheus scraping, `vmq-passwd`, and `vmq.acl`.
 
-* API-Key Management
-* Simple Dashboard showing the status page of the cluster
-* Live configuration
-* Plugin management
-* Listener management
-* Cluster metrics
+---
 
-## Coming up
-* MQTT client managament - adding users and password
-* Advanced listener configurations
-* Probable prometheus integration
-* Docker and K8s files for use on containerised setups
-* UI re-design
+## Capabilities Covered
 
-## Some thing to know about the express API server
-* It is being created as a sort of extra busineless logic layer for cool things in the future (user groups, ACL for user groups etc, build managing MQTT clients)
-* it currently also reverse proxies the vernemq endpoints for the angular app to safely consume the APIs (i didnt know where to enable CORS in vernemq REST API) 
+| Control Area | `vmq-admin` CLI & HTTP API Endpoints |
+|---|---|
+| **Cluster & Node Lifecycle** | `cluster show`, `cluster join discovery-node=...`, two-stage `cluster leave [-k / --kill_sessions]`, `node status`, `node start`, `node stop`, `/status.json`, `/health`, `/health/ping`, `/health/listeners`, `/health/listeners_full_cluster` |
+| **MQTT Client Sessions (`vmq_ql`)** | `session show` (`--client_id`, `--user`, `--mountpoint`, `--is_online`, `--limit`), `session disconnect [--cleanup]`, `session reauthorize` |
+| **Listeners & TLS / mTLS** | `listener show`, `listener start` (`mqtt`, `mqtts`, `mqttws`, `mqttwss`, `http`, `--tls_version`, `--certfile`, `--cafile`, `--keyfile`, `--require_certificate`, `--nr_of_acceptors`, `--proxy_protocol`), `listener stop [-k]`, `listener restart`, `listener delete` |
+| **Retained Message Store** | `retain show --payload` (`--topic`, `--mountpoint`), JSON payload inspector, `retain delete` |
+| **Plugins & `vmq_diversity` Lua** | `plugin show [--internal]`, `plugin enable`, `plugin disable`, `script show`, `script load`, `script reload` |
+| **HTTP Webhooks & ETS Cache** | `webhooks show`, `webhooks register` (all MQTT 3.1.1 & MQTT 5.0 hooks, `--base64payload`, `--no_payload`), `webhooks deregister`, `webhooks cache show`, `webhooks cache clear` |
+| **MQTT Broker Bridges** | `bridge show`, `bridge start`, `bridge stop`, `bridge restart`, offline buffer utilization & topic prefix mappings |
+| **Auth & Topic ACLs** | `vmq-passwd` SHA-512 credential management + `/etc/vernemq/vmq.acl` rule builder (`global`, `user`, `%c` / `%u` / `%m` patterns) with config exporter |
+| **Prometheus Metrics** | `metrics show` & `GET /metrics` OpenMetrics parser, category filtering, and raw exposition viewer |
+| **Live Packet Tracer** | `trace client client-id=... [--mountpoint=...]` live MQTT frame & hook execution stream |
+| **API Keys & Runtime Config** | `api-key show \| create \| add \| delete` (`mgmt`, `status`, `metrics`, `health` scopes + expiry) and `vmq-admin set <param>=<value> --all` |
+| **Interactive CLI Workbench** | Run any `vmq-admin` command with instant `GET /api/v1/...` + `cURL` translation and live Command Audit Drawer |
 
-## Quick start guide
+---
 
-Before running the app for the first time, please create a admin api-key using the vmq-admin 
-command line tool and take a not of the API-Key and have it handy
-https://docs.vernemq.com/administration/http-administration
+## Quick Start
 
-# Build angular app
-* Please ensure that you have angular 8 or above installed and ready on the system
-* Also ensure that vernemq is running on port 9999 (can be changed to your installation in  config/default.json)
-* cd to the ui directory and execute ng build --prod
+```bash
+npm install
 
-# Run express server
-* return to the project root and execute node server.js
-* the UI will be available at http://127.0.0.0:7777
+# Start the UI (includes built-in 3-node VerneMQ 2.0 Cluster Simulator out of the box)
+npm run dev
+```
 
+### Connecting to a Live VerneMQ Cluster
 
-## The project is currently in BETA and hence author holds no responsibility for usage of this software in production environments. Please use at your own risk. 
+1. Create a management API key on any VerneMQ node:
+   ```bash
+   vmq-admin api-key create scope=mgmt
+   ```
+2. Start the included lightweight CORS proxy / optional CLI bridge (`server/index.mjs` on port `8787`):
+   ```bash
+   # HTTP API CORS Proxy only:
+   npm run dev:full
 
-This project is released under the Apache 2.0 license. Feel free to modify and use. 
+   # Or enable local host vmq-admin / vmq-passwd / SSE live trace streaming:
+   ENABLE_VMQ_CLI_BRIDGE=true npm run dev:full
+   ```
+3. Click the cluster selector in the top bar, choose **Live Cluster via CORS/CLI Bridge** (or **Direct Browser HTTP API**), enter your VerneMQ HTTP listener URL (e.g. `http://10.0.1.11:8888`) and management API key.
 
+---
 
+## Deploying on Kubernetes / Minikube (Helm)
+
+A complete Helm chart is included at [`charts/vmqadmin-stack`](./charts/vmqadmin-stack) to deploy a VerneMQ MQTT broker StatefulSet (with RBAC, headless discovery service, and automated `mgmt` API key provisioning) alongside `vmqadmin-ui`:
+
+```bash
+# 1. Build the UI container and load it into Minikube
+docker build -t vmqadmin-ui:latest .
+minikube image load vmqadmin-ui:latest
+
+# 2. Install the stack via Helm
+helm upgrade --install vmqadmin ./charts/vmqadmin-stack \
+  --namespace vernemq --create-namespace --wait
+
+# 3. Run the end-to-end Helm verification suite
+helm test vmqadmin -n vernemq --logs
+
+# 4. Open the UI
+minikube service vmqadmin-vmqadmin-stack-ui -n vernemq --url
+```
+
+---
+
+## Scripts
+
+- `npm run dev` — Start Vite dev server (`http://localhost:5173`)
+- `npm run server` — Start CORS proxy & optional `vmq-admin` CLI / SSE trace bridge (`http://127.0.0.1:8787`)
+- `npm run build` — Type-check (`tsc -b`) and build production bundle (`dist/`)
+- `npm test` — Run Vitest unit test suite

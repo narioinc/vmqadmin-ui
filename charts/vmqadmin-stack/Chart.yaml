@@ -1,0 +1,14 @@
+apiVersion: v2
+name: vmqadmin-stack
+description: Helm chart deploying a VerneMQ MQTT broker cluster alongside the VerneMQ React Admin UI (vmqadmin-ui)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - vernemq
+  - mqtt
+  - broker
+  - admin-ui
+  - vmq-admin
+maintainers:
+  - name: narioinc

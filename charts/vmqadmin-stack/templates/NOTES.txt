@@ -1,0 +1,12 @@
+1. VerneMQ Admin UI (`{{ include "vmqadmin-stack.uiServiceName" . }}`) has been deployed!
+{{- if eq .Values.ui.service.type "NodePort" }}
+   Access on Minikube:
+     minikube service {{ include "vmqadmin-stack.uiServiceName" . }} -n {{ .Release.Namespace }} --url
+{{- end }}
+   Or via port-forward:
+     kubectl port-forward svc/{{ include "vmqadmin-stack.vernemqServiceName" . | replace "-vernemq" "-ui" }} 8080:{{ .Values.ui.service.port }} -n {{ .Release.Namespace }}
+
+2. VerneMQ Broker (`{{ include "vmqadmin-stack.vernemqServiceName" . }}`) is running inside the cluster:
+   - MQTT TCP:  {{ include "vmqadmin-stack.vernemqServiceName" . }}:{{ .Values.vernemq.service.mqttPort }}
+   - MQTT WS:   {{ include "vmqadmin-stack.vernemqServiceName" . }}:{{ .Values.vernemq.service.wsPort }}
+   - HTTP API:  http://{{ include "vmqadmin-stack.vernemqServiceName" . }}:{{ .Values.vernemq.service.httpPort }}
