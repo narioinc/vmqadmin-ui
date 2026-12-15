@@ -10,6 +10,14 @@ Welcome to the official Administrator's Guide for **VerneMQ Admin UI (`vmqadmin-
 
 Every view in the UI maps 1-to-1 with VerneMQ's **`vmq-admin` Clique CLI**, the **HTTP Management API (`/api/v1`)**, **Prometheus `/metrics`**, **Cluster Status (`/status.json`)**, and **Readiness Probes (`/health/*`)**, while displaying copy-ready CLI and `cURL` equivalents for every administrative operation.
 
+![VerneMQ Admin UI Cluster Overview in Dark Theme](/img/screenshots/overview-dark.png)
+
+*VerneMQ Admin UI — Cluster Overview dashboard showing live node telemetry, health probes, and real-time queue throughput (Dark Mode).*
+
+![VerneMQ Admin UI Cluster Overview in Light Theme](/img/screenshots/overview-light.png)
+
+*Built-in Light Mode theme switcher available from the top navigation bar.*
+
 ---
 
 ## Key Capabilities at a Glance

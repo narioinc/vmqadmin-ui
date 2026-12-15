@@ -23,6 +23,8 @@ GET /api/v1/cluster/show
 
 Each node card displays its readiness flag, online/offline session counts, local vs. remote routing matches, and cumulative queue counters.
 
+![Cluster Membership & Node Lifecycle View](/img/screenshots/cluster-nodes.png)
+
 ---
 
 ## 2. Joining a Node to a Cluster
@@ -41,6 +43,8 @@ vmq-admin cluster join discovery-node=VerneMQ@10.0.1.11 --node=VerneMQ@10.0.1.14
 ## 3. Safe Two-Stage Cluster Leave (Rolling Scale-Down)
 
 Removing a stateful MQTT node requires draining active TCP connections and migrating persistent QoS 1/2 offline queues to surviving peers. Clicking **Leave Cluster** on any node opens the two-stage departure modal:
+
+![Two-Stage Cluster Leave Modal](/img/screenshots/cluster-leave-modal.png)
 
 ### Stage 1: Graceful Listener Drain (Default)
 Leave **Force session teardown (`-k` / `--kill_sessions`)** **unchecked** and click **Start Graceful Drain**:

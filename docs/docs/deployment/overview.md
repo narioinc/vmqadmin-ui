@@ -32,3 +32,5 @@ Configure `server/index.mjs` inside the `vmqadmin-ui` container using the follow
 | `VERNEMQ_CLUSTER_NAME` | `Kubernetes VerneMQ Cluster` | Display label shown in the top-left cluster selector badge. |
 | `DEFAULT_CONNECTION_MODE` | `bridge` (if `VERNEMQ_URL` set) | Initial UI mode (`bridge`, `direct`, or `simulator`) served by `GET /vmq-bridge/config`. |
 | `ENABLE_VMQ_CLI_BRIDGE` | `false` | Set to `true` **only** when running co-located with `vmq-admin` / `vmq-passwd` binaries to enable `/vmq-bridge/cli` and `/vmq-bridge/trace` SSE. |
+
+![Connection Profile & Bridge Configuration Modal](/img/screenshots/connection-modal.png)

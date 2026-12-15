@@ -45,6 +45,10 @@ vmq-admin api-key add key=vmq_prod_mgmt_9f82a71c44b0e19d scope=mgmt
 vmq-admin api-key show
 ```
 
+Once connected, you can create, rotate, and revoke scoped keys directly from the **API Keys & Config** view:
+
+![HTTP Management API Keys Management](/img/screenshots/settings-apikeys.png)
+
 ### Verify Authenticated `/api/v1` Access
 
 ```bash

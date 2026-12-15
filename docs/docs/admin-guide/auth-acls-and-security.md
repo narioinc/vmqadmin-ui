@@ -25,6 +25,8 @@ Build and validate VerneMQ's three ACL scopes visually:
 
 Click **Copy vmq.acl** in the right-hand preview pane to copy the complete, formatted `/etc/vernemq/vmq.acl` file for ConfigMap or host deployment.
 
+![vmq-passwd & Topic ACL Rule Builder](/img/screenshots/auth-acls.png)
+
 ---
 
 ## 3. Scoped HTTP API Keys (`API Keys & Config`)
@@ -50,3 +52,5 @@ Modify live Erlang environment parameters across all cluster nodes (`--all`) or 
 - `max_inflight_messages`, `max_online_messages`, `max_offline_messages`
 - `upgrade_qos`, `retry_interval`
 - `allow_register_during_netsplit`, `allow_publish_during_netsplit`
+
+![HTTP API Keys & Runtime Broker Configuration](/img/screenshots/settings-apikeys.png)

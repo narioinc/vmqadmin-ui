@@ -7,8 +7,8 @@ function categorizeMetric(name: string): VmqMetricEntry['category'] {
   if (clean.startsWith('router_') || clean.includes('subscriptions') || clean.includes('matched')) return 'router';
   if (clean.startsWith('retain_')) return 'retain';
   if (clean.startsWith('cluster_') || clean.includes('netsplit')) return 'cluster';
-  if (clean.startsWith('socket_') || clean.includes('bytes_')) return 'socket';
   if (clean.includes('webhooks')) return 'webhooks';
+  if (clean.startsWith('socket_') || clean.includes('bytes_')) return 'socket';
   return 'system';
 }
 

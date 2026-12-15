@@ -7,6 +7,8 @@ sidebar_label: Overview & Health Probes
 
 The **Cluster Overview** tab is your primary operational dashboard, aggregating real-time node telemetry from `GET /status.json` alongside all four HTTP readiness probes (`GET /health/*`).
 
+![Cluster Overview Dashboard (Dark Mode)](/img/screenshots/overview-dark.png)
+
 ---
 
 ## 1. Key Performance Indicators (KPI Cards)
@@ -36,3 +38,5 @@ VerneMQ exposes four distinct HTTP probe endpoints designed for Kubernetes `read
 - **Real-Time Message Delta**: Plots the per-poll delta of `queue_in` (cyan) vs. `queue_out` (emerald) across the last 24 poll intervals so operators can spot subscriber backpressure immediately (when `queue_in` diverges above `queue_out`).
 - **Cluster Node Telemetry (`/status.json`)**: Lists every Erlang node (`VerneMQ@<ip-or-fqdn>`), its VerneMQ release version, online/offline session split, queue drops, local/remote routing matches, and BEAM scheduler load.
 - **Audit Log Drawer**: Click **Audit Log** in the top bar at any time to inspect the exact `vmq-admin` CLI command, HTTP path, `cURL` snippet, latency, and response summary of every action taken during your session.
+
+![Audit Log Drawer showing executed commands](/img/screenshots/audit-drawer.png)

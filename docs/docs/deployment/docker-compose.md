@@ -46,6 +46,8 @@ docker compose ps
 
 Once healthy (~15 seconds), open **`http://localhost:8080`** to manage all three clustered nodes (`VerneMQ@<ip1>`, `VerneMQ@<ip2>`, `VerneMQ@<ip3>`).
 
+![3-Node VerneMQ Cluster Topology in Admin UI](/img/screenshots/cluster-nodes.png)
+
 ---
 
 ## 2. How Clustering & Key Provisioning Work in `docker-compose.yml`

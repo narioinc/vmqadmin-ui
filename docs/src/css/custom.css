@@ -22,3 +22,10 @@
   --ifm-background-surface-color: #0f172a;
   --docusaurus-highlighted-code-line-bg: rgba(34, 211, 238, 0.16);
 }
+
+article img[src*='/img/screenshots/'] {
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 12px 32px -8px rgba(2, 6, 23, 0.35);
+  margin: 1rem 0 1.5rem;
+}

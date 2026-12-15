@@ -7,6 +7,8 @@ sidebar_label: Connection Modes
 
 Click the **Cluster Profile selector** in the top-left navigation bar at any time to open the **Cluster Connection & API Credentials** modal.
 
+![Cluster Connection & API Credentials Modal](/img/screenshots/connection-modal.png)
+
 ## 1. Three Operating Modes
 
 | Mode | When to Use | How Requests Flow |
@@ -41,3 +43,5 @@ You can toggle between both schemes in the Connection Modal; all generated `cURL
 - **Default `--node` Target**: Leave blank to execute cluster-wide or connected-node commands, or enter a specific Erlang node name (e.g., `VerneMQ@10.0.1.12`) to append `--node=...` via Erlang RPC.
 - **Auto-Poll Interval**: Choose between `2s`, `4s` (default), `10s`, or `Manual refresh only` for `/status.json` and `/health/*` background telemetry.
 - **Light & Dark Theme Switcher**: Click the **Light / Dark** toggle button (Sun/Moon icon) in the top-right bar to switch between high-contrast Dark Mode and Light Mode. Your preference is saved in `localStorage` (`vernemq_admin_theme_v1`) and applied prior to first paint.
+
+![VerneMQ Admin UI Light Theme](/img/screenshots/overview-light.png)

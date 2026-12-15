@@ -40,6 +40,10 @@ Every VerneMQ HTTP Management API endpoint mirrors the `vmq-admin` CLI grammar:
 - Long/boolean flags retain their `--` prefix: `--cleanup --mountpoint=plant-a` → `&--cleanup=true&--mountpoint=plant-a`
 - Target node routing (`--node=VerneMQ@10.0.1.12`) can be set globally in the Connection Modal or per action, letting you query or mutate any peer node through a single VerneMQ HTTP endpoint.
 
+![Command & API Execution Audit Log Drawer](/img/screenshots/audit-drawer.png)
+
+*Every UI action is recorded in the Audit Log drawer with its exact `vmq-admin` CLI command, HTTP API v1 path, and copyable `cURL` command.*
+
 ### 2. Node.js Bridge & SPA Host (`server/index.mjs`)
 In production (`Dockerfile`), `server/index.mjs` serves two roles on port `8080`:
 - **Static SPA Hosting**: Serves the compiled Vite bundle (`dist/`) with client-side fallback.

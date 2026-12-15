@@ -44,7 +44,11 @@ sidebar_label: Troubleshooting
 
 **Symptom**: Browser console reports `Access to fetch at 'http://...:8888/api/v1/...' has been blocked by CORS policy`.
 
-**Resolution**: Switch **Connection Mode** from **Direct Browser HTTP API** to **Live Cluster via CORS/CLI Bridge** so requests route through `/vmq-bridge/proxy/*` on `vmqadmin-ui`.
+**Resolution**: Switch **Connection Mode** from **Direct Browser HTTP API** to **Live Cluster via CORS/CLI Bridge** so requests route through `/vmq-bridge/proxy/*` on `vmqadmin-ui`. You can also inspect exact failed requests and HTTP error codes in the **Audit Log** drawer or test commands interactively in the **vmq-admin Console**:
+
+![Audit Log Drawer for Debugging API Errors](/img/screenshots/audit-drawer.png)
+
+![Interactive CLI Console for Ad-Hoc Diagnostics](/img/screenshots/cli-console.png)
 
 ---
 

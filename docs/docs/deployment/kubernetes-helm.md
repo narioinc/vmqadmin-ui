@@ -60,6 +60,10 @@ kubectl port-forward svc/vmqadmin-vmqadmin-stack-ui 8080:8080 -n vernemq
 minikube service vmqadmin-vmqadmin-stack-ui -n vernemq --url
 ```
 
+![VerneMQ Admin UI Running on Kubernetes (Light Theme)](/img/screenshots/overview-light.png)
+
+![Kubernetes VerneMQ Listeners View](/img/screenshots/listeners-list.png)
+
 ---
 
 ## 2. Scaling to a Multi-Node Kubernetes VerneMQ Cluster

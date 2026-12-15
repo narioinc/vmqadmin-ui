@@ -83,6 +83,8 @@ docker run -d \
 
 Open **`http://localhost:8080`** in your browser. `vmqadmin-ui` will auto-discover `docker-vernemq` via `/vmq-bridge/config` and display live telemetry immediately.
 
+![VerneMQ Admin UI Connected to Docker Broker](/img/screenshots/overview-dark.png)
+
 ---
 
 ## Connecting to an Existing Multi-Node VerneMQ Cluster on Host/VPC
