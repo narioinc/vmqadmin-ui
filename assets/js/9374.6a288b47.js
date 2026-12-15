@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkvmqadmin_ui_docs)?globalThis.webpackChunkvmqadmin_ui_docs:globalThis.webpackChunkvmqadmin_ui_docs=[]).push([[9374],{9374(a,i,e){e.d(i,{createTreeViewServices:()=>s.I});var s=e(4833);e(184)}}]);

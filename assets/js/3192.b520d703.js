@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkvmqadmin_ui_docs)?globalThis.webpackChunkvmqadmin_ui_docs:globalThis.webpackChunkvmqadmin_ui_docs=[]).push([[3192],{3192(a,i,c){c.d(i,{createArchitectureServices:()=>s.S});var s=c(4549);c(184)}}]);
