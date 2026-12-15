@@ -51,7 +51,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelect, mobileOpe
   const groups: Array<NavItem['group']> = ['Control Plane', 'Extensions & Routing', 'Security & Ops'];
 
   const content = (
-    <aside className="w-64 bg-slate-950 border-r border-slate-800/90 flex flex-col h-full select-none">
+    <aside className="w-72 bg-slate-950 border-r border-slate-800/90 flex flex-col h-full select-none">
       {/* Brand Header */}
       <div className="px-5 py-4 border-b border-slate-800/90 flex items-center gap-3">
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-950/60">

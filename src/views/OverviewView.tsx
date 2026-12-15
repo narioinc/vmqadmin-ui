@@ -246,7 +246,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigate }) => {
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
               <GitFork className="w-4 h-4 text-cyan-400" />
-              <h3 className="text-sm font-semibold text-slate-100">Cluster Node Telemetry (`/status.json`)</h3>
+              <h3 className="text-sm font-semibold text-slate-100">
+                Cluster Node Telemetry (<code className="font-mono text-xs text-cyan-400">/status.json</code>)
+              </h3>
             </div>
             <button
               onClick={() => onNavigate('cluster')}

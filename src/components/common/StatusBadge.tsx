@@ -6,8 +6,10 @@ interface StatusBadgeProps {
 }
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, pulse = false }) => {
-  const normalized = status.toLowerCase();
-  const isGreen = ['running', 'online', 'connected', 'loaded', 'up', 'ok', 'healthy', '200'].includes(normalized);
+  const normalized = status.toLowerCase().trim();
+  const isGreen =
+    ['running', 'online', 'connected', 'loaded', 'up', 'ok', 'healthy', '200', '200 ok'].includes(normalized) ||
+    normalized.startsWith('200 ');
   const isAmber = ['leaving', 'draining', 'connecting', 'degraded', 'wait_for_connack', 'suspended'].includes(normalized);
 
   const colorClasses = isGreen
