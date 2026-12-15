@@ -1,6 +1,10 @@
 # VerneMQ Admin UI (`vmqadmin-ui`)
 
+[![Administrator's Guide (GitHub Pages)](https://img.shields.io/badge/Docs-GitHub%20Pages-0891b2?style=for-the-badge)](https://narioinc.github.io/vmqadmin-ui/)
+
 A comprehensive, React + TypeScript control plane for **VerneMQ MQTT Clusters** covering **100% of `vmq-admin` CLI capabilities** and the **VerneMQ HTTP Management API (`/api/v1`)**, alongside `/status.json`, `/health/*` readiness probes, `/metrics` Prometheus scraping, `vmq-passwd`, and `vmq.acl`.
+
+- **Live Administrator's Guide & Deployment Docs**: [https://narioinc.github.io/vmqadmin-ui/](https://narioinc.github.io/vmqadmin-ui/)
 
 ---
 
@@ -68,6 +72,27 @@ helm test vmqadmin -n vernemq --logs
 
 # 4. Open the UI
 minikube service vmqadmin-vmqadmin-stack-ui -n vernemq --url
+```
+
+---
+
+## Administrator's Guide (Docusaurus Documentation)
+
+Browse the published Administrator's Guide online at **[https://narioinc.github.io/vmqadmin-ui/](https://narioinc.github.io/vmqadmin-ui/)**.
+
+The Docusaurus v3 source (covering UI workflows with screenshots plus **Docker**, **Docker Compose**, and **Kubernetes / Helm** cluster setups) lives in [`./docs`](./docs):
+
+```bash
+cd docs
+npm install
+npm start       # Local docs dev server (http://localhost:3000/vmqadmin-ui/)
+npm run build   # Static production docs build (docs/build/)
+```
+
+For a ready-to-run **3-node VerneMQ `2.0.1` cluster + Admin UI** via Docker Compose, see [`docker-compose.yml`](./docker-compose.yml):
+
+```bash
+docker compose up -d --build
 ```
 
 ---

@@ -1,6 +1,10 @@
 node_modules
 dist
 dist-ssr
+docs/node_modules
+docs/build
+docs/.docusaurus
+docs/.cache-loader
 *.local
 .DS_Store
 coverage

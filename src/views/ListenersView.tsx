@@ -438,7 +438,7 @@ export const ListenersView: React.FC = () => {
               </div>
 
               {form.ssl && (
-                <div className="rounded-xl border border-emerald-500/20 bg-emerald-950/10 p-4 space-y-3">
+                <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4 space-y-3">
                   <div className="font-semibold text-emerald-300 flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5" /> TLS / mTLS Certificate Configuration
                   </div>

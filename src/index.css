@@ -3,8 +3,61 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  :root,
+  html.dark {
     color-scheme: dark;
+    --vmq-slate-50: 248 250 252;
+    --vmq-slate-100: 241 245 249;
+    --vmq-slate-200: 226 232 240;
+    --vmq-slate-300: 203 213 225;
+    --vmq-slate-400: 148 163 184;
+    --vmq-slate-500: 100 116 139;
+    --vmq-slate-600: 71 85 105;
+    --vmq-slate-700: 51 65 85;
+    --vmq-slate-800: 30 41 59;
+    --vmq-slate-900: 15 23 42;
+    --vmq-slate-950: 2 6 23;
+
+    --vmq-cyan-300: 103 232 249;
+    --vmq-cyan-400: 34 211 238;
+    --vmq-emerald-300: 110 231 183;
+    --vmq-emerald-400: 52 211 153;
+    --vmq-amber-300: 252 211 77;
+    --vmq-amber-400: 251 191 36;
+    --vmq-rose-300: 253 164 175;
+    --vmq-rose-400: 251 113 133;
+    --vmq-indigo-300: 165 180 252;
+    --vmq-indigo-400: 129 140 248;
+  }
+
+  html.light {
+    color-scheme: light;
+    --vmq-slate-50: 2 6 23;
+    --vmq-slate-100: 15 23 42;
+    --vmq-slate-200: 30 41 59;
+    --vmq-slate-300: 51 65 85;
+    --vmq-slate-400: 71 85 105;
+    --vmq-slate-500: 100 116 139;
+    --vmq-slate-600: 148 163 184;
+    --vmq-slate-700: 203 213 225;
+    --vmq-slate-800: 226 232 240;
+    --vmq-slate-900: 255 255 255;
+    --vmq-slate-950: 241 245 249;
+
+    --vmq-cyan-300: 14 116 144;
+    --vmq-cyan-400: 8 145 178;
+    --vmq-emerald-300: 4 120 87;
+    --vmq-emerald-400: 5 150 105;
+    --vmq-amber-300: 180 83 9;
+    --vmq-amber-400: 217 119 6;
+    --vmq-rose-300: 190 18 60;
+    --vmq-rose-400: 225 29 72;
+    --vmq-indigo-300: 67 56 202;
+    --vmq-indigo-400: 79 70 229;
+  }
+
+  html.light .fixed.inset-0.backdrop-blur-sm {
+    background-color: rgb(15 23 42 / 0.45);
   }
 
   ::-webkit-scrollbar {
@@ -13,15 +66,15 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #090d16;
+    background: rgb(var(--vmq-slate-950));
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #1e293b;
+    background: rgb(var(--vmq-slate-700));
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #334155;
+    background: rgb(var(--vmq-slate-600));
   }
 }

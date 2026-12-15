@@ -4,8 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VerneMQ Cluster Control — MQTT Broker Admin UI</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('vernemq_admin_theme_v1');
+          if (t === 'light' || t === 'dark') {
+            document.documentElement.classList.remove('dark', 'light');
+            document.documentElement.classList.add(t);
+            document.documentElement.style.colorScheme = t;
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <body class="bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500/25">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
