@@ -19,8 +19,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, pulse = false 
   const dotColor = isGreen ? 'bg-emerald-400' : isAmber ? 'bg-amber-400' : 'bg-rose-400';
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${colorClasses}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${dotColor} ${pulse && isGreen ? 'animate-pulse' : ''}`} />
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border shrink-0 whitespace-nowrap ${colorClasses}`}>
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor} ${pulse && isGreen ? 'animate-pulse' : ''}`} />
       {status}
     </span>
   );
