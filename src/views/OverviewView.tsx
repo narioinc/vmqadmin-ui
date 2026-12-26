@@ -175,10 +175,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigate }) => {
           {healthCards.map((hc) => (
             <div
               key={hc.label}
-              className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 flex flex-col justify-between gap-2"
+              className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 flex flex-col justify-between gap-2 min-w-0"
             >
-              <div className="flex items-center justify-between gap-2">
-                <code className="text-xs font-mono font-semibold text-cyan-300">{hc.label}</code>
+              <div className="flex items-start justify-between gap-2 min-w-0">
+                <code className="text-xs font-mono font-semibold text-cyan-300 min-w-0 break-all leading-snug">
+                  {hc.label}
+                </code>
                 <StatusBadge status={hc.probe?.ok ? `${hc.probe.status} OK` : `${hc.probe?.status || 503} FAIL`} pulse />
               </div>
               <p className="text-xs text-slate-400">{hc.probe?.message || hc.desc}</p>
@@ -244,7 +246,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigate }) => {
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
               <GitFork className="w-4 h-4 text-cyan-400" />
-              <h3 className="text-sm font-semibold text-slate-100">Cluster Node Telemetry (`/status.json`)</h3>
+              <h3 className="text-sm font-semibold text-slate-100">
+                Cluster Node Telemetry (<code className="font-mono text-xs text-cyan-400">/status.json</code>)
+              </h3>
             </div>
             <button
               onClick={() => onNavigate('cluster')}

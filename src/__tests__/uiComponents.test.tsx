@@ -24,10 +24,14 @@ describe('React UI component & theme unit tests', () => {
     });
   });
 
-  it('renders StatusBadge with semantic classes for running, draining, and stopped', () => {
+  it('renders StatusBadge with semantic classes for running, 200 OK, draining, and stopped', () => {
     const { rerender } = render(<StatusBadge status="running" pulse />);
     expect(screen.getByText('running')).toBeInTheDocument();
     expect(screen.getByText('running').className).toContain('emerald');
+
+    rerender(<StatusBadge status="200 OK" pulse />);
+    expect(screen.getByText('200 OK').className).toContain('emerald');
+    expect(screen.getByText('200 OK').className).toContain('whitespace-nowrap');
 
     rerender(<StatusBadge status="draining" />);
     expect(screen.getByText('draining').className).toContain('amber');

@@ -14,9 +14,9 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@docusaurus/core": "^3.7.0",
-    "@docusaurus/preset-classic": "^3.7.0",
-    "@docusaurus/theme-mermaid": "^3.7.0",
+    "@docusaurus/core": "^3.10.2",
+    "@docusaurus/preset-classic": "^3.10.2",
+    "@docusaurus/theme-mermaid": "^3.10.2",
     "@mdx-js/react": "^3.0.0",
     "clsx": "^2.1.1",
     "prism-react-renderer": "^2.3.0",
@@ -24,10 +24,22 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@docusaurus/module-type-aliases": "^3.7.0",
-    "@docusaurus/tsconfig": "^3.7.0",
-    "@docusaurus/types": "^3.7.0",
+    "@docusaurus/module-type-aliases": "^3.10.2",
+    "@docusaurus/tsconfig": "^3.10.2",
+    "@docusaurus/types": "^3.10.2",
     "typescript": "~5.6.2"
+  },
+  "overrides": {
+    "cross-spawn": "^8.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
+    "image-size": "^2.4.0",
+    "parse5": "^8.1.1",
+    "serialize-javascript": "^7.1.6",
+    "tinypool": "^2.2.0",
+    "uuid": "^11.1.1",
+    "webpack-dev-middleware": "^7.4.6",
+    "websocket-driver": "^0.8.3"
   },
   "browserslist": {
     "production": [

@@ -6,8 +6,10 @@ interface StatusBadgeProps {
 }
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, pulse = false }) => {
-  const normalized = status.toLowerCase();
-  const isGreen = ['running', 'online', 'connected', 'loaded', 'up', 'ok', 'healthy', '200'].includes(normalized);
+  const normalized = status.toLowerCase().trim();
+  const isGreen =
+    ['running', 'online', 'connected', 'loaded', 'up', 'ok', 'healthy', '200', '200 ok'].includes(normalized) ||
+    normalized.startsWith('200 ');
   const isAmber = ['leaving', 'draining', 'connecting', 'degraded', 'wait_for_connack', 'suspended'].includes(normalized);
 
   const colorClasses = isGreen
@@ -19,8 +21,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, pulse = false 
   const dotColor = isGreen ? 'bg-emerald-400' : isAmber ? 'bg-amber-400' : 'bg-rose-400';
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${colorClasses}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${dotColor} ${pulse && isGreen ? 'animate-pulse' : ''}`} />
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border shrink-0 whitespace-nowrap ${colorClasses}`}>
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor} ${pulse && isGreen ? 'animate-pulse' : ''}`} />
       {status}
     </span>
   );
