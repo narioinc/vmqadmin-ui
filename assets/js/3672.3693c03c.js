@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkvmqadmin_ui_docs)?globalThis.webpackChunkvmqadmin_ui_docs:globalThis.webpackChunkvmqadmin_ui_docs=[]).push([[3672],{3672(i,s,n){n.d(s,{ascii:()=>e});var a=n(5143),c=n(4858);function e(i,s,n){const e=new a.Hl(0,0,n.styleCells);return c.m(e,0,0,s.text),e.ownership?.finish(0,0,[]),e.toString()}}}]);
